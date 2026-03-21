@@ -210,15 +210,15 @@ nav a:hover { color:var(--white); }
 }
 
 /* Gradient patterns for each talent */
-.card[data-id="1"] .card-bg { background:linear-gradient(145deg, #1a0810 0%, #2d0f1e 40%, #0d0608 100%); }
-.card[data-id="2"] .card-bg { background:linear-gradient(145deg, #0d0a1a 0%, #1e1030 40%, #080610 100%); }
-.card[data-id="3"] .card-bg { background:linear-gradient(145deg, #0a120e 0%, #152018 40%, #060908 100%); }
-.card[data-id="4"] .card-bg { background:linear-gradient(145deg, #1a0a08 0%, #281410 40%, #0a0606 100%); }
-.card[data-id="5"] .card-bg { background:linear-gradient(145deg, #0a0a1a 0%, #121230 40%, #06060e 100%); }
-.card[data-id="6"] .card-bg { background:linear-gradient(145deg, #1a0814 0%, #2a1020 40%, #0c0608 100%); }
-.card[data-id="7"] .card-bg { background:linear-gradient(145deg, #0e1018 0%, #181c28 40%, #07090e 100%); }
-.card[data-id="8"] .card-bg { background:linear-gradient(145deg, #180810 0%, #240e1a 40%, #0a0608 100%); }
-.card[data-id="9"] .card-bg { background:linear-gradient(145deg, #120a08 0%, #1e1210 40%, #090604 100%); }
+.card[data-id="1"] .card-bg { background:linear-gradient(145deg, #2d1020 0%, #1a0810 60%, #0d0608 100%); }
+.card[data-id="2"] .card-bg { background:linear-gradient(145deg, #1a1035 0%, #0d0a1a 60%, #080610 100%); }
+.card[data-id="3"] .card-bg { background:linear-gradient(145deg, #0f2018 0%, #0a120e 60%, #060908 100%); }
+.card[data-id="4"] .card-bg { background:linear-gradient(145deg, #2e1610 0%, #1a0a08 60%, #0a0606 100%); }
+.card[data-id="5"] .card-bg { background:linear-gradient(145deg, #12123a 0%, #0a0a1a 60%, #06060e 100%); }
+.card[data-id="6"] .card-bg { background:linear-gradient(145deg, #2e1028 0%, #1a0814 60%, #0c0608 100%); }
+.card[data-id="7"] .card-bg { background:linear-gradient(145deg, #1c2030 0%, #0e1018 60%, #07090e 100%); }
+.card[data-id="8"] .card-bg { background:linear-gradient(145deg, #2a1020 0%, #180810 60%, #0a0608 100%); }
+.card[data-id="9"] .card-bg { background:linear-gradient(145deg, #201610 0%, #120a08 60%, #090604 100%); }
 
 /* Decorative circle */
 .card-circle {
@@ -249,19 +249,30 @@ nav a:hover { color:var(--white); }
   position:absolute;
   top:0; left:50%;
   transform:translateX(-50%);
-  width:200px; height:200px;
-  background:radial-gradient(circle, rgba(255,43,118,.18) 0%, transparent 70%);
-  border-radius:50%; opacity:0;
+  width:300px; height:300px;
+  background:radial-gradient(circle, rgba(255,43,118,.14) 0%, transparent 70%);
+  border-radius:50%; opacity:.4;
   transition:opacity .4s;
   pointer-events:none;
 }
+.card:hover .card-glow { opacity:1; }
 
 /* Overlay */
 .card-overlay {
   position:absolute; inset:0;
-  background:linear-gradient(to top, rgba(8,6,8,.95) 0%, rgba(8,6,8,.3) 50%, transparent 100%);
-  opacity:.7; transition:opacity .4s;
+  background:linear-gradient(to top, rgba(8,6,8,.98) 0%, rgba(8,6,8,.4) 50%, transparent 100%);
+  opacity:.85; transition:opacity .4s;
 }
+
+/* Card border */
+.card::after {
+  content:'';
+  position:absolute; inset:0;
+  border:1px solid rgba(255,43,118,.08);
+  pointer-events:none; z-index:5;
+  transition:border-color .4s;
+}
+.card:hover::after { border-color:rgba(255,43,118,.35); }
 
 /* Name (always visible bottom) */
 .card-name {
@@ -378,8 +389,13 @@ footer {
 }
 
 /* ─── Scroll Reveals ────────────────────────── */
-.reveal { opacity:0; transform:translateY(32px); transition:opacity .8s ease, transform .8s ease; }
+.reveal { opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
 .reveal.visible { opacity:1; transform:translateY(0); }
+
+/* Force visible for static views */
+@media(prefers-reduced-motion:reduce) {
+  .reveal { opacity:1; transform:none; }
+}
 
 /* ─── Mobile ────────────────────────────────── */
 @media(max-width:900px) {
@@ -698,16 +714,19 @@ document.querySelectorAll('a,.card,.btn-primary').forEach(el => {
 
 // Scroll Reveal
 const obs = new IntersectionObserver((entries) => {
-  entries.forEach((e,i) => {
+  entries.forEach((e) => {
     if(e.isIntersecting) {
-      setTimeout(()=>e.target.classList.add('visible'), e.target.dataset.delay||0);
+      setTimeout(()=>e.target.classList.add('visible'), parseInt(e.target.dataset.delay)||0);
+      obs.unobserve(e.target);
     }
   });
-}, { threshold:.1 });
+}, { threshold:0, rootMargin:'200px 0px 200px 0px' });
 
 document.querySelectorAll('.reveal').forEach((el, i) => {
-  el.dataset.delay = (i%3)*80;
+  el.dataset.delay = (i%3)*100;
   obs.observe(el);
+  // Always show after small delay
+  setTimeout(()=>el.classList.add('visible'), 200 + (i*50));
 });
 
 // Card click → Instagram
